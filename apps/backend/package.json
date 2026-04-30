@@ -1,0 +1,13 @@
+{
+  "name": "@halo/backend",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "tsx": "^4.20.3"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc --project tsconfig.json",
+    "test": "playwright test -c tests/playwright.config.ts"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "halo-project",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:frontend": "npm --workspace @halo/frontend run dev",
+    "dev:backend": "npm --workspace @halo/backend run dev",
+    "test:frontend": "npm --workspace @halo/frontend run test",
+    "test:backend": "npm --workspace @halo/backend run test",
+    "test": "npm run test:frontend && npm run test:backend"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.10",
+    "@playwright/test": "^1.54.2",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@halo/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "vite": "^6.3.5"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit",
+    "test": "playwright test -c tests/playwright.config.ts"
+  }
+}
