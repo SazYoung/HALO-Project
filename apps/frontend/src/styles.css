@@ -187,6 +187,13 @@ input {
   background: #0f172a;
 }
 
+.tertiary-button {
+  background: transparent;
+  color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, 0.22);
+  padding: 0.5rem 0.9rem;
+}
+
 .section-heading {
   display: flex;
   justify-content: space-between;
@@ -206,6 +213,12 @@ input {
   justify-content: space-between;
   align-items: start;
   gap: 1rem;
+}
+
+.monitor-actions {
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
 }
 
 .monitor-header p,

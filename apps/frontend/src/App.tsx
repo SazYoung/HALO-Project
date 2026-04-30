@@ -54,6 +54,14 @@ const verdictTone: Record<CheckResult["verdict"], string> = {
   indeterminate: "muted",
 };
 
+function stripWwwPrefix(value: string): string {
+  return value.replace(/^www\./i, "");
+}
+
+function formatDisplayUrl(value: string): string {
+  return value.replace(/^(https?:\/\/)(www\.)/i, "$1");
+}
+
 function formatTimestamp(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
@@ -105,6 +113,9 @@ export function App(): ReactElement {
   const [monitors, setMonitors] = useState<MonitoredWebsite[]>([]);
   const [isChecking, setIsChecking] = useState(false);
   const [isAddingMonitor, setIsAddingMonitor] = useState(false);
+  const [removingMonitorId, setRemovingMonitorId] = useState<string | null>(
+    null,
+  );
   const [pageError, setPageError] = useState<string | null>(null);
 
   async function loadMonitors(): Promise<void> {
@@ -188,11 +199,37 @@ export function App(): ReactElement {
     }
   }
 
+  async function handleRemoveMonitor(monitorId: string): Promise<void> {
+    setPageError(null);
+    setRemovingMonitorId(monitorId);
+
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/monitors/${monitorId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        throw new Error(body.error ?? "Unable to remove monitor.");
+      }
+
+      setMonitors((currentMonitors) =>
+        currentMonitors.filter((monitor) => monitor.id !== monitorId),
+      );
+    } catch (error) {
+      setPageError(
+        error instanceof Error ? error.message : "Unable to remove monitor.",
+      );
+    } finally {
+      setRemovingMonitorId(null);
+    }
+  }
+
   return (
     <main className="app-shell">
       <section className="hero">
         <p className="eyebrow">Humara TechOps</p>
-        <h1>Down for everyone or just Humara?</h1>
+        <h1>Down for everyone or just me?</h1>
         <p className="hero-copy">
           Check whether a website is reachable right now, then keep it on the
           monitoring board to track the last five minutes of status and uptime.
@@ -233,7 +270,11 @@ export function App(): ReactElement {
             <dl className="result-meta">
               <div>
                 <dt>Website</dt>
-                <dd>{manualResult.normalizedUrl ?? manualResult.url}</dd>
+                <dd>
+                  {manualResult.normalizedUrl
+                    ? formatDisplayUrl(manualResult.normalizedUrl)
+                    : stripWwwPrefix(manualResult.url)}
+                </dd>
               </div>
               <div>
                 <dt>Checked at</dt>
@@ -285,14 +326,26 @@ export function App(): ReactElement {
               <article key={monitor.id} className="monitor-card">
                 <div className="monitor-header">
                   <div>
-                    <h3>{monitor.hostname}</h3>
-                    <p>{monitor.normalizedUrl}</p>
+                    <h3>{stripWwwPrefix(monitor.hostname)}</h3>
+                    <p>{formatDisplayUrl(monitor.normalizedUrl)}</p>
                   </div>
-                  <span
-                    className={`pill pill--${verdictTone[monitor.latestResult.verdict]}`}
-                  >
-                    {verdictCopy[monitor.latestResult.verdict]}
-                  </span>
+                  <div className="monitor-actions">
+                    <span
+                      className={`pill pill--${verdictTone[monitor.latestResult.verdict]}`}
+                    >
+                      {verdictCopy[monitor.latestResult.verdict]}
+                    </span>
+                    <button
+                      className="tertiary-button"
+                      type="button"
+                      onClick={() => void handleRemoveMonitor(monitor.id)}
+                      disabled={removingMonitorId === monitor.id}
+                    >
+                      {removingMonitorId === monitor.id
+                        ? "Removing..."
+                        : "Remove"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="metric-row">

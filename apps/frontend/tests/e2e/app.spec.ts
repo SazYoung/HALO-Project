@@ -5,6 +5,11 @@ test("checks a website and adds it to the monitored websites list", async ({
 }) => {
   await page.goto("/");
 
+  await expect(page).toHaveTitle("Down for everyone or just me?");
+  await expect(
+    page.getByRole("heading", { name: "Down for everyone or just me?" }),
+  ).toBeVisible();
+
   await page.getByLabel("Website to check").fill("reachable.halo.test");
   await page.getByRole("button", { name: "Check website" }).click();
 
@@ -26,6 +31,13 @@ test("checks a website and adds it to the monitored websites list", async ({
     monitorCard.getByRole("heading", { name: "reachable.halo.test" }),
   ).toBeVisible();
   await expect(monitorCard.getByText("100.0%")).toBeVisible();
+
+  await monitorCard.getByRole("button", { name: "Remove" }).click();
+  await expect(
+    page.locator(".monitor-card").filter({
+      has: page.getByRole("heading", { name: "reachable.halo.test" }),
+    }),
+  ).toHaveCount(0);
 });
 
 test("shows a clear validation message for invalid input", async ({ page }) => {

@@ -107,7 +107,7 @@ function withCorsHeaders(
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     ...headers,
   };
 }
@@ -338,6 +338,10 @@ async function addMonitor(url: string): Promise<MonitoredWebsite | ApiError> {
   return toMonitoredWebsite(record);
 }
 
+function removeMonitor(id: string): boolean {
+  return monitors.delete(id);
+}
+
 async function refreshMonitors(): Promise<void> {
   const tasks = Array.from(monitors.values()).map(async (monitor) => {
     const nextResult = await performCheck(monitor.url, "monitor");
@@ -406,6 +410,27 @@ const server = createServer(async (request, response) => {
       }
 
       sendJson(response, 201, monitor);
+      return;
+    }
+
+    if (
+      request.method === "DELETE" &&
+      url.pathname.startsWith("/api/monitors/")
+    ) {
+      const monitorId = url.pathname.slice("/api/monitors/".length);
+
+      if (!monitorId) {
+        sendError(response, 400, "Monitor id is required.");
+        return;
+      }
+
+      if (!removeMonitor(monitorId)) {
+        sendError(response, 404, "Monitor not found.");
+        return;
+      }
+
+      response.writeHead(204, withCorsHeaders());
+      response.end();
       return;
     }
 
