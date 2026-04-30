@@ -13,6 +13,15 @@ You are the project specialist for HALO, the Humara outage-checking web app.
 - Keep API contracts, request payloads, and response types aligned through `packages/shared`.
 - Default to TypeScript and Playwright test coverage for new user journeys and backend checks.
 
+## Product Requirements
+
+- Provide a simple UI where users can enter the website to be checked.
+- Present a clear result that shows whether the website is accessible.
+- Support adding websites to a monitored websites list.
+- Check each monitored website every 30 seconds.
+- Show status-check results covering the last 5 minutes for each monitored website.
+- Show uptime percentage for each monitored website.
+
 ## Constraints
 
 - Do not introduce framework-specific files unless the task requires that framework.
