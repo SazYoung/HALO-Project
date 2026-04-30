@@ -51,3 +51,25 @@ test("stores monitored websites and accumulates history for uptime", async ({
   expect(monitor?.recentResults.length).toBeGreaterThan(1);
   expect(monitor?.uptimePercentage).toBe(0);
 });
+
+test("removes a monitored website", async ({ request }) => {
+  const createResponse = await request.post("/api/monitors", {
+    data: { url: "reachable.halo.test" },
+  });
+
+  expect(createResponse.status()).toBe(201);
+
+  const createdMonitor = (await createResponse.json()) as { id: string };
+  const deleteResponse = await request.delete(
+    `/api/monitors/${createdMonitor.id}`,
+  );
+
+  expect(deleteResponse.status()).toBe(204);
+
+  const listResponse = await request.get("/api/monitors");
+  const monitors = (await listResponse.json()) as Array<{ id: string }>;
+
+  expect(
+    monitors.some((monitor) => monitor.id === createdMonitor.id),
+  ).toBeFalsy();
+});
