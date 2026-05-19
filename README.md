@@ -40,3 +40,30 @@ The frontend and backend are intentionally isolated services. They communicate o
 2. Extend the frontend app inside `apps/frontend`.
 3. Extend the backend API inside `apps/backend`.
 4. Keep the services deployable independently and evolve contract changes through the API.
+
+## Original Instructions
+
+Down for everyone or just Humara?
+
+The User Story
+People in the office are reporting issues with some of the websites they use being unavailable. We have noticed that sometimes this is to do with our office network, and others it is the actual website is down.
+
+To help our techOps team we are going to build “Down for everyone or just Humara?” a website that allows users to check if the website is down, or if it is just a local issue.
+
+The Requirements
+A simple UI where users can enter the website to be checked
+A clear result that shows if the website is accessible or not
+The ability to add websites to a list of monitored websites.
+Monitored websites should:
+Be checked every 30 seconds
+Show results of status checks for the last 5 minutes
+Show uptime percentage
+
+Technical Requirements
+Separate frontend and backend services
+Should be individually deployable, no shared code etc. Just an API between them.
+Must be developed using AI-assisted engineering
+The human work should be
+Creating the instructions to allow the agent to write the code.
+Reviewing the agents output.
+Validating the final product.
